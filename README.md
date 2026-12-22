@@ -274,10 +274,6 @@ the release and move the major version tag.
 
 - Releases follow semantic versioning (`v1.0.0`, `v1.1.0`, etc.).
 - Major version tags (e.g., `v1`) are kept updated to point to the latest stable release of that major version, allowing workflows to pin to `@v1` without breaking on backwards-compatible updates.
-- A tag can be moved, so a caller that wants to run exactly the code it reviewed can pin a release's commit instead,
-  with the version in a comment: `uses: pesu-dev/actions/.github/workflows/build_push_image.yml@<commit sha> # v1.7.0`.
-  Dependabot's `github-actions` ecosystem updates such pins and their comments.
-- The actions these workflows use are themselves pinned to commit SHAs, with their versions in comments.
 
 ---
 
