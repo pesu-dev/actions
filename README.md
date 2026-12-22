@@ -114,6 +114,25 @@ jobs:
 
 > **Performance Tip**: Emulating ARM64 on x86 GitHub runners via QEMU incurs compilation overhead. For PR validation, omit `platforms` to validate builds rapidly on native runner architecture; enable `platforms` when building release images on push or tag.
 
+#### SBOM and Provenance Attestations
+
+Attach an SBOM and build provenance to a published image. Both are pushed with the image as attestations, so
+`docker buildx imagetools inspect <image> --format '{{json .SBOM}}'` (or `.Provenance`) shows them:
+
+```yaml
+jobs:
+  build_and_push:
+    name: Build and push release image
+    uses: pesu-dev/actions/.github/workflows/build_push_image.yml@v1
+    with:
+      ref: main
+      image_name: pesu-auth
+      image_tag: ${{ steps.vars.outputs.tag }}
+      push: true
+      sbom: true
+      provenance: mode=max
+```
+
 ### Inputs
 
 | Input | Type | Required | Default | Description |
@@ -126,6 +145,8 @@ jobs:
 | `context` | string | No | `"."` | Docker build context directory path. |
 | `cache` | boolean | No | `true` | Whether to enable GitHub Actions layer cache (`type=gha`). |
 | `platforms` | string | No | `""` | Target container architectures (comma-separated, e.g. `linux/amd64,linux/arm64`). Defaults to native runner arch (`linux/amd64`). Automatically sets up QEMU when provided. |
+| `sbom` | boolean | No | `false` | Whether to attach an SBOM attestation to the image. |
+| `provenance` | string | No | `"false"` | Provenance attestation to attach: `false`, `true`, `mode=min` or `mode=max`. Defaults to none. |
 
 ### Secrets
 
@@ -253,6 +274,10 @@ the release and move the major version tag.
 
 - Releases follow semantic versioning (`v1.0.0`, `v1.1.0`, etc.).
 - Major version tags (e.g., `v1`) are kept updated to point to the latest stable release of that major version, allowing workflows to pin to `@v1` without breaking on backwards-compatible updates.
+- A tag can be moved, so a caller that wants to run exactly the code it reviewed can pin a release's commit instead,
+  with the version in a comment: `uses: pesu-dev/actions/.github/workflows/build_push_image.yml@<commit sha> # v1.7.0`.
+  Dependabot's `github-actions` ecosystem updates such pins and their comments.
+- The actions these workflows use are themselves pinned to commit SHAs, with their versions in comments.
 
 ---
 

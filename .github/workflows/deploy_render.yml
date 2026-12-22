@@ -78,6 +78,10 @@ jobs:
       - name: Validate inputs and construct payload
         id: prepare
         shell: bash
+        env:
+          CLEAR_CACHE: ${{ inputs.clear_cache }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          IMAGE_URL: ${{ inputs.image_url }}
         run: |
           set -euo pipefail
 
@@ -92,14 +96,14 @@ jobs:
           fi
 
           CLEAR_CACHE_PARAM="do_not_clear"
-          if [ "${{ inputs.clear_cache }}" = "true" ]; then
+          if [ "${CLEAR_CACHE}" = "true" ]; then
             CLEAR_CACHE_PARAM="clear"
           fi
 
           PAYLOAD=$(jq -n \
             --arg clearCache "$CLEAR_CACHE_PARAM" \
-            --arg commitId "${{ inputs.commit_sha }}" \
-            --arg imageUrl "${{ inputs.image_url }}" \
+            --arg commitId "${COMMIT_SHA}" \
+            --arg imageUrl "${IMAGE_URL}" \
             '{clearCache: $clearCache}
              + (if $commitId != "" then {commitId: $commitId} else {} end)
              + (if $imageUrl != "" then {imageUrl: $imageUrl} else {} end)')
